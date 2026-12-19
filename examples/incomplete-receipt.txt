@@ -1,0 +1,5 @@
+RECIBO
+Referência: DEMO-REC-042
+Emitente: Loja Exemplo Fictícia
+Valor total: BRL 33,00
+Este exemplo não contém a data. A revisão deve corrigir o campo.

@@ -1,0 +1,6 @@
+INVOICE
+Reference: DEMO-INV-001
+Issuer: Example Fabrication Ltd (fictional)
+Issue date: 2026-12-18
+Total: R$ 1.245,50
+Description: Synthetic sample for software testing.

@@ -1,0 +1,11 @@
+services:
+  docflow:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - docflow-data:/data
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  docflow-data:

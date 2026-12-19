@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocFlow | Document review</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="shell top"><a href="/" class="brand">Doc<span>Flow</span></a><p>Local document workspace</p><a class="export" href="/api/export.csv">Export approved CSV</a></div></header>
+<main class="shell">
+<div class="heading"><h1>Document processing</h1><p>Extract fields, validate results and review before exporting.</p></div>
+<section class="metrics" aria-label="Processing metrics">
+<div><span>Documents received</span><strong id="total">—</strong></div>
+<div><span>Awaiting review</span><strong id="pending">—</strong></div>
+<div><span>Approved</span><strong id="approved">—</strong></div>
+<div><span>Avg. extraction</span><strong id="avg">—</strong></div>
+</section>
+<section class="layout">
+<div class="stack">
+<section class="panel"><h2>Receive a document</h2><p class="muted">TXT, MD, CSV, PDF, PNG or JPEG · up to 2 MiB</p>
+<form id="upload"><label for="file">Choose file</label><input id="file" type="file" accept=".txt,.md,.csv,.pdf,.png,.jpg,.jpeg" required><button>Extract &amp; classify</button><p class="muted">Use fictional or authorized sample files only. This local prototype is not a secure document vault.</p></form></section>
+<section class="panel"><h2>Processing queue</h2><div id="queue" class="queue"><p class="muted">Loading documents…</p></div></section>
+</div>
+<section class="panel detail"><h2 id="detail-title">Review workspace</h2><p id="placeholder" class="muted">Select a document to inspect extracted fields and confirm its classification.</p>
+<div id="document" hidden>
+<div class="docmeta" id="metadata"></div>
+<div id="issues" class="issues" role="status"></div>
+<form id="review">
+<label for="kind">Document type</label><select id="kind"><option value="invoice">Invoice</option><option value="receipt">Receipt</option><option value="contract">Contract</option><option value="other">Other</option></select>
+<div class="fields">
+<label>Reference<input id="reference" maxlength="180"></label>
+<label>Issuer<input id="issuer" maxlength="180"></label>
+<label>Issue date<input id="issue_date" placeholder="YYYY-MM-DD or DD/MM/YYYY" maxlength="180"></label>
+<label>Total<input id="total-field" inputmode="decimal" placeholder="0.00" maxlength="180"></label>
+<label>Currency<select id="currency"><option value="">Unknown</option><option>BRL</option><option>USD</option><option>EUR</option></select></label>
+</div>
+<label for="note">Review note (required for rejection)</label><textarea id="note" maxlength="500" rows="3"></textarea>
+<div class="actions"><button type="submit" value="approved">Approve</button><button type="submit" value="pending" class="secondary">Save draft</button><button type="submit" value="rejected" class="danger">Reject</button></div>
+</form>
+<h3>Extracted source preview</h3><pre id="preview"></pre>
+<h3>Processing history</h3><ol id="history"></ol>
+</div>
+</section>
+</section>
+<p id="message" class="message" role="status" aria-live="polite"></p>
+</main>
+<script src="/app.js" defer></script>
+</body></html>
