@@ -172,7 +172,7 @@ def process(filename: str, raw: bytes) -> dict:
     kind = classify(text)
     amount = _find(text, r"total|valor total|amount|valor")
     currency = ""
-    # Currency is an explicit field or recognizable symbol; never guess.
+    # A moeda deve vir de um campo explícito ou símbolo reconhecível; não faça suposições.
     explicit_currency = _find(text, r"currency|moeda").upper()
     for pattern, code in (("R$", "BRL"), ("US$", "USD"), ("€", "EUR"), ("BRL", "BRL"), ("USD", "USD"), ("EUR", "EUR")):
         if amount.startswith(pattern):

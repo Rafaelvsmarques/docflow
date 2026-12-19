@@ -67,7 +67,7 @@ def make_server(store, host="127.0.0.1", port=8765):
             return data
 
         def allowed_host(self):
-            # DNS rebinding protection for the local-only application.
+            # Proteção contra DNS rebinding em uma aplicação exclusivamente local.
             return self.headers.get("Host") in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}")
 
         def route(self, method):
