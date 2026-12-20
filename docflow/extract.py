@@ -99,7 +99,8 @@ def classify(text: str) -> str:
 
 
 def _find(text: str, labels: str) -> str:
-    match = re.search(rf"^\s*(?:{labels})\s*[:#=]\s*([^\r\n]+)", text, re.IGNORECASE | re.MULTILINE)
+    # Um campo vazio não pode consumir o rótulo ou o valor da linha seguinte.
+    match = re.search(rf"^[ \t]*(?:{labels})[ \t]*[:#=][ \t]*([^\r\n]+)", text, re.IGNORECASE | re.MULTILINE)
     return match.group(1).strip()[:180] if match else ""
 
 

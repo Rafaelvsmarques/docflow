@@ -48,6 +48,12 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(result["fields"]["issue_date"], "2026-12-18")
         self.assertEqual(result["sha256"], hashlib.sha256(EXAMPLE).hexdigest())
         self.assertEqual(result["issues"], [])
+    def test_empty_label_does_not_consume_next_field(self):
+        result = process("invoice.txt", b"INVOICE\nInvoice ID:  \nIssuer: Alice\nIssue Date: 2026-12-18\nTotal: BRL 42.00")
+        self.assertEqual(result["fields"]["reference"], "")
+        self.assertEqual(result["fields"]["issuer"], "Alice")
+        self.assertIn("Missing required field: reference.", result["issues"])
+
     def test_portuguese(self):
         result = process("contract.txt", b"CONTRATO\nReferencia: X\nEmitente: Loja\nData: 29/02/2024")
         self.assertEqual(result["kind"], "contract")
