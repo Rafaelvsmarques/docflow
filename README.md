@@ -1,5 +1,7 @@
 # DocFlow
 
+[Português](#português) · [English](#english) · [Arquitetura](#architecture--arquitetura) · [Limitações](#limitations--limitações) · [CI](https://github.com/Rafaelvsmarques/docflow/actions)
+
 **Automação documental local e revisão humana | Local document processing and human review**
 
 > MVP demonstrativo / Demonstration MVP — use only synthetic or authorized test data.
@@ -54,6 +56,17 @@ Open http://127.0.0.1:8765. Upload a synthetic example from `examples/`, review 
 
 ```mermaid
 flowchart LR
+  A[Documento de teste] --> B[Extração local]
+  B --> C[Regras e validação]
+  C --> D[Fila de revisão humana]
+  D --> F[(SQLite e histórico)]
+  F -->|Somente aprovados| E[CSV]
+```
+
+
+
+```mermaid
+flowchart LR
     Web[Browser review workspace] -->|Local JSON HTTP| Server[Python HTTP server]
     Server --> Extract[Bounded rule-based extraction]
     Extract --> Helpers[Optional Poppler / Tesseract]
@@ -76,3 +89,5 @@ The source is organized as `extract.py` (classification, validation, parsing), `
 ## Responsible development / Desenvolvimento responsável
 
 Developed with AI assistance; see [AI_USAGE.md](AI_USAGE.md). Learn and reproduce implementation decisions using [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md). License: MIT. No real customer, legal or judicial documents are used or included.
+
+**Evolução aberta / Open enhancement:** [isolamento de parsers e OCR — issue #1](https://github.com/Rafaelvsmarques/docflow/issues/1). Não considere o laboratório apto a processar documentos não confiáveis em produção.
