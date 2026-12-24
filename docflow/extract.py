@@ -31,16 +31,59 @@ def clean_filename(filename: str) -> str:
 
 
 def _external(cmd: list[str]) -> str:
+    """Bound helper output and duration; POSIX process limits are not a full sandbox."""
+    import os
+    import sys
+    import threading
+
+    cap = MAX_TEXT * 4
+    if sys.platform.startswith("linux"):
+        wrapper = (
+            "import os,resource,sys;"
+            "resource.setrlimit(resource.RLIMIT_CPU,(15,16));"
+            "resource.setrlimit(resource.RLIMIT_AS,(512*1024*1024,512*1024*1024));"
+            "resource.setrlimit(resource.RLIMIT_FSIZE,(8*1024*1024,8*1024*1024));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        cmd = [sys.executable, "-c", wrapper, *cmd]
     try:
-        result = subprocess.run(cmd, capture_output=True, timeout=20, check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise ProcessingError("Extraction exceeded its time limit.") from exc
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              stdin=subprocess.DEVNULL, 
+                              env={**os.environ, "OMP_THREAD_LIMIT": "1"}) as process:
+            chunks: list[bytes] = []
+            too_large = threading.Event()
+            def collect():
+                remaining = cap
+                while True:
+                    chunk = process.stdout.read(min(8192, remaining + 1))
+                    if not chunk:
+                        return
+                    if len(chunk) > remaining:
+                        too_large.set()
+                        process.kill()
+                        return
+                    chunks.append(chunk)
+                    remaining -= len(chunk)
+            reader = threading.Thread(target=collect, daemon=True)
+            reader.start()
+            try:
+                process.wait(timeout=20)
+            except subprocess.TimeoutExpired as exc:
+                process.kill()
+                process.wait()
+                reader.join(timeout=2)
+                raise ProcessingError("Extraction exceeded its time limit.") from exc
+            reader.join(timeout=2)
+            if reader.is_alive():
+                raise ProcessingError("Extraction output did not finish.")
+            if too_large.is_set():
+                raise ProcessingError("Extraction output exceeded its limit.")
+            if process.returncode:
+                raise ProcessingError("Document extraction failed. Check the file.")
+            return b"".join(chunks).decode("utf-8", errors="replace")[:MAX_TEXT]
     except OSError as exc:
         raise ProcessingError("Extraction helper is unavailable.") from exc
-    if result.returncode:
-        raise ProcessingError("Document extraction failed. Check the file.")
-    return result.stdout[:MAX_TEXT * 4].decode("utf-8", errors="replace")[:MAX_TEXT]
-
 
 def read_text(filename: str, raw: bytes) -> tuple[str, str]:
     clean_filename(filename)
