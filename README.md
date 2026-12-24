@@ -91,3 +91,7 @@ The source is organized as `extract.py` (classification, validation, parsing), `
 Developed with AI assistance; see [AI_USAGE.md](AI_USAGE.md). Learn and reproduce implementation decisions using [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md). License: MIT. No real customer, legal or judicial documents are used or included.
 
 **Evolução aberta / Open enhancement:** [isolamento de parsers e OCR — issue #1](https://github.com/Rafaelvsmarques/docflow/issues/1). Não considere o laboratório apto a processar documentos não confiáveis em produção.
+
+### Limites de execução de parsers
+
+A extração por utilitário externo agora limita leitura de stdout, descarta stderr, mantém timeout e aplica limites de CPU, memória, arquivo e descritores em Linux. `python test_parser_limits.py` — 4 testes locais aprovados, incluindo OCR real de imagem sintética com Tesseract. Os limites Linux não constituem sandbox, nem isolam rede ou filesystem do processo; outros sistemas têm apenas timeout/saída limitada. Autenticação, isolamento mais forte, revisão de formatos/duplicatas e E2E Docker continuam na issue #1.
